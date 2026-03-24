@@ -47,8 +47,8 @@ def _iter_action_fcurves(action, anim_data):
     Yield all relevant FCurves from an action.
     Handles both Blender 4.x (action.fcurves) and Blender 5.0+ (layered action slots).
     """
-    # Blender 5.0+ layered action system
-    if hasattr(action, 'layers'):
+    # Blender 5.0+ layered action system (only if layers actually contain data)
+    if hasattr(action, 'layers') and len(action.layers) > 0:
         slot = getattr(anim_data, 'action_slot', None)
         for layer in action.layers:
             for strip in layer.strips:
@@ -460,7 +460,7 @@ class POSE_OT_animbot_breakdown_a(Operator):
     def execute(self, context):
         transforms = _breakdown_transforms(context, factor=0.0)
         if transforms is None:
-            self.report({'WARNING'}, "Need both a prev and next keyframe")
+            self.report({'WARNING'}, "No previous keyframe found")
             return {'CANCELLED'}
         frame = _autokey_frame(context)
         _apply_transforms(context.active_object, transforms, frame=frame)
@@ -480,7 +480,7 @@ class POSE_OT_animbot_breakdown_b(Operator):
     def execute(self, context):
         transforms = _breakdown_transforms(context, factor=1.0)
         if transforms is None:
-            self.report({'WARNING'}, "Need both a prev and next keyframe")
+            self.report({'WARNING'}, "No next keyframe found")
             return {'CANCELLED'}
         frame = _autokey_frame(context)
         _apply_transforms(context.active_object, transforms, frame=frame)
