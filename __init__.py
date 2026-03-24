@@ -1,7 +1,7 @@
 bl_info = {
     "name": "AnimBotesque",
     "author": "User",
-    "version": (1, 1, 0),
+    "version": (1, 2, 0),
     "blender": (4, 0, 0),
     "location": "Pose Mode > Viewport (assign hotkeys in Keymap preferences)",
     "description": "One-shot pose tweener & breakdowner operators: Breakdown and Blend to Neighbor",
@@ -420,6 +420,30 @@ class POSE_OT_animbot_breakdown_two_thirds(Operator):
 
 
 # ---------------------------------------------------------------------------
+# Operators — Breakdown Tweener (50%)
+# ---------------------------------------------------------------------------
+
+class POSE_OT_animbot_breakdown_half(Operator):
+    """Set pose to 50% between pose A (prev keyframe) and pose B (next keyframe)"""
+    bl_idname = "pose.animbot_breakdown_half"
+    bl_label = "Breakdown 50% (A→B)"
+    bl_options = {'REGISTER', 'UNDO'}
+
+    @classmethod
+    def poll(cls, context):
+        return _pose_poll(context)
+
+    def execute(self, context):
+        transforms = _breakdown_transforms(context, factor=0.5)
+        if transforms is None:
+            self.report({'WARNING'}, "Need both a prev and next keyframe")
+            return {'CANCELLED'}
+        frame = _autokey_frame(context)
+        _apply_transforms(context.active_object, transforms, frame=frame)
+        return {'FINISHED'}
+
+
+# ---------------------------------------------------------------------------
 # Operators — Breakdown Tweener (−100%, +100%)
 # ---------------------------------------------------------------------------
 
@@ -474,6 +498,7 @@ _KEYMAP_ENTRIES = [
     "pose.animbot_blend_plus",
     "pose.animbot_breakdown_third",
     "pose.animbot_breakdown_two_thirds",
+    "pose.animbot_breakdown_half",
     "pose.animbot_breakdown_a",
     "pose.animbot_breakdown_b",
 ]
@@ -506,6 +531,7 @@ _CLASSES = (
     POSE_OT_animbot_blend_plus,
     POSE_OT_animbot_breakdown_third,
     POSE_OT_animbot_breakdown_two_thirds,
+    POSE_OT_animbot_breakdown_half,
     POSE_OT_animbot_breakdown_a,
     POSE_OT_animbot_breakdown_b,
 )
