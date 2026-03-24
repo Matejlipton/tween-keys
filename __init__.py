@@ -257,28 +257,53 @@ def _autokey_frame(context):
     return None
 
 
+def _get_keyed_channels(obj):
+    """Return set of (data_path, array_index) for all existing fcurves in the action."""
+    anim_data = obj.animation_data
+    if not anim_data or not anim_data.action:
+        return set()
+    return {(fc.data_path, fc.array_index) for fc in _iter_action_fcurves(anim_data.action, anim_data)}
+
+
 def _apply_transforms(obj, transforms, frame=None):
-    """Write computed transforms back to pose bones. If frame is given, insert keyframes."""
+    """Write computed transforms back to pose bones. If frame is given, insert keyframes
+    only on channels that already exist in the action (respects Available keying set)."""
+    keyed = _get_keyed_channels(obj) if frame is not None else None
+
     for bone_name, t in transforms.items():
         bone = obj.pose.bones.get(bone_name)
         if not bone:
             continue
+        bone_prefix = 'pose.bones["{}"]'.format(bone_name.replace('"', '\\"'))
+
         if 'location' in t:
             bone.location = t['location']
             if frame is not None:
-                bone.keyframe_insert(data_path='location', frame=frame)
+                dp = bone_prefix + '.location'
+                for i in range(3):
+                    if (dp, i) in keyed:
+                        bone.keyframe_insert(data_path='location', index=i, frame=frame)
         if 'rotation_quaternion' in t:
             bone.rotation_quaternion = t['rotation_quaternion']
             if frame is not None:
-                bone.keyframe_insert(data_path='rotation_quaternion', frame=frame)
+                dp = bone_prefix + '.rotation_quaternion'
+                for i in range(4):
+                    if (dp, i) in keyed:
+                        bone.keyframe_insert(data_path='rotation_quaternion', index=i, frame=frame)
         if 'rotation_euler' in t:
             bone.rotation_euler = t['rotation_euler']
             if frame is not None:
-                bone.keyframe_insert(data_path='rotation_euler', frame=frame)
+                dp = bone_prefix + '.rotation_euler'
+                for i in range(3):
+                    if (dp, i) in keyed:
+                        bone.keyframe_insert(data_path='rotation_euler', index=i, frame=frame)
         if 'scale' in t:
             bone.scale = t['scale']
             if frame is not None:
-                bone.keyframe_insert(data_path='scale', frame=frame)
+                dp = bone_prefix + '.scale'
+                for i in range(3):
+                    if (dp, i) in keyed:
+                        bone.keyframe_insert(data_path='scale', index=i, frame=frame)
 
 
 def _has_action(context):
