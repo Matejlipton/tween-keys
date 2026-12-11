@@ -1,0 +1,18 @@
+schema_version = "1.0.0"
+
+id = "tween_keys"
+version = "1.0.0"
+name = "Tween Keys"
+tagline = "Hotkey tweener: breakdowns and blend to neighbor in Pose Mode"
+maintainer = "Matejlipton"
+type = "add-on"
+
+website = "https://github.com/Matejlipton/blenderanimbotesque"
+
+tags = ["Animation"]
+
+blender_version_min = "4.2.0"
+
+license = [
+  "SPDX:GPL-3.0-or-later",
+]

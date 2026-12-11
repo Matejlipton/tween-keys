@@ -1,10 +1,14 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 bl_info = {
-    "name": "AnimBotesque",
-    "author": "User",
-    "version": (1, 2, 0),
+    "name": "Tween Keys",
+    "author": "Matejlipton",
+    "version": (1, 0, 0),
     "blender": (4, 0, 0),
-    "location": "Pose Mode > Viewport (assign hotkeys in Keymap preferences)",
-    "description": "One-shot pose tweener & breakdowner operators: Breakdown and Blend to Neighbor",
+    "location": "Pose Mode > hotkeys (assign in Preferences > Keymap, search 'tweenkeys')",
+    "description": "One-shot hotkey tweener: breakdown between keys and blend toward neighbor keys",
+    "doc_url": "https://github.com/Matejlipton/blenderanimbotesque#readme",
+    "tracker_url": "https://github.com/Matejlipton/blenderanimbotesque/issues",
     "category": "Animation",
 }
 
@@ -18,8 +22,8 @@ from bpy.props import FloatProperty
 # Preferences
 # ---------------------------------------------------------------------------
 
-class AnimBotesquePreferences(AddonPreferences):
-    bl_idname = __name__
+class TweenKeysPreferences(AddonPreferences):
+    bl_idname = __package__
 
     blend_percentage: FloatProperty(
         name="Blend to Neighbor %",
@@ -35,7 +39,7 @@ class AnimBotesquePreferences(AddonPreferences):
         layout.label(text="Blend to Neighbor Operators:")
         layout.prop(self, "blend_percentage")
         layout.separator()
-        layout.label(text="Assign hotkeys: Edit > Preferences > Keymap > search 'animbot'")
+        layout.label(text="Assign hotkeys: Edit > Preferences > Keymap > search 'tweenkeys'")
 
 
 # ---------------------------------------------------------------------------
@@ -331,9 +335,9 @@ def _pose_poll(context):
 # Operators — Blend to Neighbor
 # ---------------------------------------------------------------------------
 
-class POSE_OT_animbot_blend_minus(Operator):
+class POSE_OT_tweenkeys_blend_minus(Operator):
     """Blend pose toward the previous neighbor keyframe by the configured percentage"""
-    bl_idname = "pose.animbot_blend_minus"
+    bl_idname = "pose.tweenkeys_blend_minus"
     bl_label = "Blend to Neighbor −%"
     bl_options = {'REGISTER', 'UNDO'}
 
@@ -342,7 +346,7 @@ class POSE_OT_animbot_blend_minus(Operator):
         return _pose_poll(context)
 
     def execute(self, context):
-        prefs = context.preferences.addons[__name__].preferences
+        prefs = context.preferences.addons[__package__].preferences
         pct = prefs.blend_percentage / 100.0
         transforms = _blend_neighbor_transforms(context, toward_next=False, pct=pct)
         if transforms is None:
@@ -353,9 +357,9 @@ class POSE_OT_animbot_blend_minus(Operator):
         return {'FINISHED'}
 
 
-class POSE_OT_animbot_blend_plus(Operator):
+class POSE_OT_tweenkeys_blend_plus(Operator):
     """Blend pose toward the next neighbor keyframe by the configured percentage"""
-    bl_idname = "pose.animbot_blend_plus"
+    bl_idname = "pose.tweenkeys_blend_plus"
     bl_label = "Blend to Neighbor +%"
     bl_options = {'REGISTER', 'UNDO'}
 
@@ -364,7 +368,7 @@ class POSE_OT_animbot_blend_plus(Operator):
         return _pose_poll(context)
 
     def execute(self, context):
-        prefs = context.preferences.addons[__name__].preferences
+        prefs = context.preferences.addons[__package__].preferences
         pct = prefs.blend_percentage / 100.0
         transforms = _blend_neighbor_transforms(context, toward_next=True, pct=pct)
         if transforms is None:
@@ -379,9 +383,9 @@ class POSE_OT_animbot_blend_plus(Operator):
 # Operators — Breakdown Tweener (1/3, 2/3)
 # ---------------------------------------------------------------------------
 
-class POSE_OT_animbot_breakdown_third(Operator):
+class POSE_OT_tweenkeys_breakdown_third(Operator):
     """Set pose to 1/3 of the way from pose A (prev keyframe) to pose B (next keyframe)"""
-    bl_idname = "pose.animbot_breakdown_third"
+    bl_idname = "pose.tweenkeys_breakdown_third"
     bl_label = "Breakdown 1/3 (A→B)"
     bl_options = {'REGISTER', 'UNDO'}
 
@@ -399,9 +403,9 @@ class POSE_OT_animbot_breakdown_third(Operator):
         return {'FINISHED'}
 
 
-class POSE_OT_animbot_breakdown_two_thirds(Operator):
+class POSE_OT_tweenkeys_breakdown_two_thirds(Operator):
     """Set pose to 2/3 of the way from pose A (prev keyframe) to pose B (next keyframe)"""
-    bl_idname = "pose.animbot_breakdown_two_thirds"
+    bl_idname = "pose.tweenkeys_breakdown_two_thirds"
     bl_label = "Breakdown 2/3 (A→B)"
     bl_options = {'REGISTER', 'UNDO'}
 
@@ -423,9 +427,9 @@ class POSE_OT_animbot_breakdown_two_thirds(Operator):
 # Operators — Breakdown Tweener (50%)
 # ---------------------------------------------------------------------------
 
-class POSE_OT_animbot_breakdown_half(Operator):
+class POSE_OT_tweenkeys_breakdown_half(Operator):
     """Set pose to 50% between pose A (prev keyframe) and pose B (next keyframe)"""
-    bl_idname = "pose.animbot_breakdown_half"
+    bl_idname = "pose.tweenkeys_breakdown_half"
     bl_label = "Breakdown 50% (A→B)"
     bl_options = {'REGISTER', 'UNDO'}
 
@@ -447,9 +451,9 @@ class POSE_OT_animbot_breakdown_half(Operator):
 # Operators — Breakdown Tweener (−100%, +100%)
 # ---------------------------------------------------------------------------
 
-class POSE_OT_animbot_breakdown_a(Operator):
+class POSE_OT_tweenkeys_breakdown_a(Operator):
     """Set pose fully to pose A (prev keyframe) — Breakdown −100%"""
-    bl_idname = "pose.animbot_breakdown_a"
+    bl_idname = "pose.tweenkeys_breakdown_a"
     bl_label = "Breakdown −100% (Fully A)"
     bl_options = {'REGISTER', 'UNDO'}
 
@@ -467,9 +471,9 @@ class POSE_OT_animbot_breakdown_a(Operator):
         return {'FINISHED'}
 
 
-class POSE_OT_animbot_breakdown_b(Operator):
+class POSE_OT_tweenkeys_breakdown_b(Operator):
     """Set pose fully to pose B (next keyframe) — Breakdown +100%"""
-    bl_idname = "pose.animbot_breakdown_b"
+    bl_idname = "pose.tweenkeys_breakdown_b"
     bl_label = "Breakdown +100% (Fully B)"
     bl_options = {'REGISTER', 'UNDO'}
 
@@ -494,13 +498,13 @@ class POSE_OT_animbot_breakdown_b(Operator):
 addon_keymaps = []
 
 _KEYMAP_ENTRIES = [
-    "pose.animbot_blend_minus",
-    "pose.animbot_blend_plus",
-    "pose.animbot_breakdown_third",
-    "pose.animbot_breakdown_two_thirds",
-    "pose.animbot_breakdown_half",
-    "pose.animbot_breakdown_a",
-    "pose.animbot_breakdown_b",
+    "pose.tweenkeys_blend_minus",
+    "pose.tweenkeys_blend_plus",
+    "pose.tweenkeys_breakdown_third",
+    "pose.tweenkeys_breakdown_two_thirds",
+    "pose.tweenkeys_breakdown_half",
+    "pose.tweenkeys_breakdown_a",
+    "pose.tweenkeys_breakdown_b",
 ]
 
 
@@ -526,14 +530,14 @@ def _unregister_keymaps():
 # ---------------------------------------------------------------------------
 
 _CLASSES = (
-    AnimBotesquePreferences,
-    POSE_OT_animbot_blend_minus,
-    POSE_OT_animbot_blend_plus,
-    POSE_OT_animbot_breakdown_third,
-    POSE_OT_animbot_breakdown_two_thirds,
-    POSE_OT_animbot_breakdown_half,
-    POSE_OT_animbot_breakdown_a,
-    POSE_OT_animbot_breakdown_b,
+    TweenKeysPreferences,
+    POSE_OT_tweenkeys_blend_minus,
+    POSE_OT_tweenkeys_blend_plus,
+    POSE_OT_tweenkeys_breakdown_third,
+    POSE_OT_tweenkeys_breakdown_two_thirds,
+    POSE_OT_tweenkeys_breakdown_half,
+    POSE_OT_tweenkeys_breakdown_a,
+    POSE_OT_tweenkeys_breakdown_b,
 )
 
 

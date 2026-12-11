@@ -1,15 +1,19 @@
 """
-Build script: creates blenderanimbotesque.zip for Blender addon installation.
+Build script: creates release/tween_keys.zip.
+
+The zip installs both as a Blender 4.2+ extension (Install from Disk) and as a
+legacy add-on on Blender 4.0 / 4.1 (Add-ons > Install).
+
 Usage: python build.py
 """
 
-import zipfile
 import os
+import zipfile
 
-ADDON_NAME = "blenderanimbotesque"
+ADDON_NAME = "tween_keys"
 RELEASE_DIR = "release"
-OUTPUT_ZIP = f"{RELEASE_DIR}/{ADDON_NAME}.zip"
-FILES = ["__init__.py"]
+OUTPUT_ZIP = os.path.join(RELEASE_DIR, f"{ADDON_NAME}.zip")
+FILES = ["__init__.py", "blender_manifest.toml", "README.md", "LICENSE"]
 
 os.makedirs(RELEASE_DIR, exist_ok=True)
 
