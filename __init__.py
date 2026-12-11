@@ -7,8 +7,8 @@ bl_info = {
     "blender": (4, 0, 0),
     "location": "Pose Mode > hotkeys (assign in Preferences > Keymap, search 'tweenkeys')",
     "description": "One-shot hotkey tweener: breakdown between keys and blend toward neighbor keys",
-    "doc_url": "https://github.com/Matejlipton/blenderanimbotesque#readme",
-    "tracker_url": "https://github.com/Matejlipton/blenderanimbotesque/issues",
+    "doc_url": "https://github.com/Matejlipton/tween-keys#readme",
+    "tracker_url": "https://github.com/Matejlipton/tween-keys/issues",
     "category": "Animation",
 }
 

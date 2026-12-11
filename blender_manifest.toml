@@ -7,7 +7,7 @@ tagline = "Hotkey tweener: breakdowns and blend to neighbor in Pose Mode"
 maintainer = "Matejlipton"
 type = "add-on"
 
-website = "https://github.com/Matejlipton/blenderanimbotesque"
+website = "https://github.com/Matejlipton/tween-keys"
 
 tags = ["Animation"]
 

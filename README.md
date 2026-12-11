@@ -61,7 +61,7 @@ Blend to Neighbor %** (1–99%).
 ## Installation
 
 1. Download `tween_keys.zip` from the
-   [Releases](https://github.com/Matejlipton/blenderanimbotesque/releases) page.
+   [Releases](https://github.com/Matejlipton/tween-keys/releases) page.
    Don't unzip it.
 2. In Blender:
    - **Blender 4.2 and newer:** *Edit → Preferences → Get Extensions → ▾ (top-right
